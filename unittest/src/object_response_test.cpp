@@ -606,4 +606,33 @@ TEST(ObjectRespTest, AudioAuditingRespTest) {
   }
 }
 
+
+// Express / Express Lite / 冷存储：响应头 x-cos-storage-class 的返回值解析
+TEST(ObjectRespTest, NewStorageClassHeaderRespTest) {
+  const char* classes[] = {
+      kStorageClassExpress,     kStorageClassMAZExpress,
+      kStorageClassExpressLite, kStorageClassMAZExpressLite,
+      kStorageClassCold,        kStorageClassMAZCold};
+  for (size_t i = 0; i < sizeof(classes) / sizeof(classes[0]); ++i) {
+    const std::string sc(classes[i]);
+    std::map<std::string, std::string> headers;
+    headers[kRespHeaderXCosStorageClass] = sc;
+    headers[kRespHeaderXCosReqId] = "ut_request_id";
+
+    HeadObjectResp head_resp;
+    head_resp.ParseFromHeaders(headers);
+    EXPECT_EQ(sc, head_resp.GetXCosStorageClass()) << sc;
+    EXPECT_EQ("ut_request_id", head_resp.GetXCosRequestId());
+
+    GetObjectByStreamResp get_resp;
+    get_resp.ParseFromHeaders(headers);
+    EXPECT_EQ(sc, get_resp.GetXCosStorageClass()) << sc;
+
+    // 通过 getter/setter 透传后仍能取到
+    GetObjectByStreamResp setter_resp;
+    setter_resp.SetXCosStorageClass(sc);
+    EXPECT_EQ(sc, setter_resp.GetXCosStorageClass()) << sc;
+  }
+}
+
 }  // namespace qcloud_cos

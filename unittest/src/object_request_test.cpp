@@ -210,4 +210,45 @@ TEST(ObjectReqTest, SelectObjectContent) {
   }
 }
 
+
+// Express / Express Lite / 冷存储：上传（含分块）、拷贝类请求均需携带 x-cos-storage-class
+TEST(ObjectReqTest, NewStorageClassHeaderTest) {
+  const std::string bucket_name = "ut-bucket-01-1253960454";
+  const std::string object_name = "ut_object_storage_class";
+  const char* classes[] = {
+      kStorageClassExpress,     kStorageClassMAZExpress,
+      kStorageClassExpressLite, kStorageClassMAZExpressLite,
+      kStorageClassCold,        kStorageClassMAZCold};
+  for (size_t i = 0; i < sizeof(classes) / sizeof(classes[0]); ++i) {
+    const std::string sc(classes[i]);
+    // 未设置时不携带该头
+    PutObjectByFileReq no_header_req(bucket_name, object_name, "/tmp/ut_no_such_file");
+    EXPECT_EQ("", no_header_req.GetHeader("x-cos-storage-class"));
+
+    std::istringstream iss("data");
+    PutObjectByStreamReq stream_req(bucket_name, object_name, iss);
+    stream_req.SetXCosStorageClass(sc);
+    EXPECT_EQ(sc, stream_req.GetHeader("x-cos-storage-class")) << sc;
+
+    PutObjectByFileReq file_req(bucket_name, object_name, "/tmp/ut_no_such_file");
+    file_req.SetXCosStorageClass(sc);
+    EXPECT_EQ(sc, file_req.GetHeader("x-cos-storage-class")) << sc;
+
+    // 分块上传：Init 请求携带该头
+    InitMultiUploadReq init_req(bucket_name, object_name);
+    init_req.SetXCosStorageClass(sc);
+    EXPECT_EQ(sc, init_req.GetHeader("x-cos-storage-class")) << sc;
+
+    PutObjectCopyReq copy_req(bucket_name, object_name);
+    copy_req.SetXCosStorageClass(sc);
+    EXPECT_EQ(sc, copy_req.GetHeader("x-cos-storage-class")) << sc;
+
+    // 分块拷贝：存储类型头需透传到 Init 请求，不透传到 UploadPartCopy 请求
+    CopyReq part_copy_req(bucket_name, object_name);
+    part_copy_req.SetXCosStorageClass(sc);
+    EXPECT_EQ(sc, part_copy_req.GetInitHeader()["x-cos-storage-class"]) << sc;
+    EXPECT_EQ(0, part_copy_req.GetPartCopyHeader().count("x-cos-storage-class")) << sc;
+  }
+}
+
 }  // namespace qcloud_cos

@@ -153,6 +153,15 @@ const char kStorageClassMAZStandardIA[] = "MAZ_STANDARD_IA";
 const char kStorageClassIntelligentTiering[] = "INTELLIGENT_TIERING";
 const char kStorageClassArchive[] = "ARCHIVE";
 const char kStorageClassDeepArchive[] = "DEEP_ARCHIVE";
+// 以下为白名单存储类型（仅已开白名单账号可用，未开白返回 400 StorageClassNotSupported）
+// COS Express / COS Express Lite：仅 newcos 支持，上传接口需携带 x-cos-storage-class
+const char kStorageClassExpress[] = "EXPRESS";
+const char kStorageClassMAZExpress[] = "MAZ_EXPRESS";
+const char kStorageClassExpressLite[] = "EXPRESS_LITE";
+const char kStorageClassMAZExpressLite[] = "MAZ_EXPRESS_LITE";
+// 冷存储：newcos 与老 COS 均支持
+const char kStorageClassCold[] = "COLD";
+const char kStorageClassMAZCold[] = "MAZ_COLD";
 
 // Resumable download
 const char kResumableDownloadTaskFileSuffix[] = ".cosresumabletask";

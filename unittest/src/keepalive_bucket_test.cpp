@@ -11,6 +11,7 @@
 //     1. 接口在长连接模式下功能正常（返回成功且数据正确）;
 //     2. 长连接生效（ConnectionPool 的 Acquire/Hit 计数均增加）。
 
+#include "bucket_create_helper.h"
 #include "keepalive_test_common.h"
 
 namespace qcloud_cos {
@@ -56,9 +57,8 @@ TEST_F(KeepAliveOpTest, KA_BKT_001_BucketLifecycleFlow) {
     CosResult del_result = m_client->DeleteBucket(del_req, &del_resp);
     if (!ExpectSucc(del_result, "DeleteBucket")) return;
 
-    PutBucketReq put_req(m_bucket_name_tmp);
-    PutBucketResp put_resp;
-    CosResult put_result = m_client->PutBucket(put_req, &put_resp);
+    // 删除后的桶有保留期，期间重建返回 409 BucketDeleteReserved，需等待重试
+    CosResult put_result = ut_helper::PutBucketWithRetry(m_client, m_bucket_name_tmp);
     if (!ExpectSucc(put_result, "PutBucket")) return;
   }
 
