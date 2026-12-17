@@ -272,7 +272,7 @@ class PutObjectReq : public ObjectReq {
   }
 
   /// 设置 Object 的存储类型
-  /// 枚举值：MAZ_STANDARD，MAZ_STANDARD_IA，INTELLIGENT_TIERING，MAZ_INTELLIGENT_TIERING，STANDARD_IA，ARCHIVE，DEEP_ARCHIVE
+  /// 枚举值：MAZ_STANDARD，MAZ_STANDARD_IA，INTELLIGENT_TIERING，MAZ_INTELLIGENT_TIERING，STANDARD_IA，ARCHIVE，DEEP_ARCHIVE，EXPRESS，MAZ_EXPRESS，EXPRESS_LITE，MAZ_EXPRESS_LITE，COLD，MAZ_COLD
   /// 默认值：STANDARD
   void SetXCosStorageClass(const std::string& storage_class) {
     AddHeader("x-cos-storage-class", storage_class);
@@ -569,7 +569,7 @@ class InitMultiUploadReq : public ObjectReq {
     AddHeader("x-cos-meta-" + key, value);
   }
 
-  /// x-cos-storage-class 设置 Object 的存储级别，枚举值：STANDARD,STANDARD_IA，
+  /// x-cos-storage-class 设置 Object 的存储级别，枚举值：STANDARD,STANDARD_IA，ARCHIVE，DEEP_ARCHIVE，INTELLIGENT_TIERING，EXPRESS，MAZ_EXPRESS，EXPRESS_LITE，MAZ_EXPRESS_LITE，COLD，MAZ_COLD
   /// 默认值：STANDARD
   void SetXCosStorageClass(const std::string& storage_class) {
     AddHeader("x-cos-storage-class", storage_class);
@@ -849,7 +849,7 @@ class PutObjectByFile : public ObjectReq {
 
   /// \brief 设置 Object 的存储类型
   ///
-枚举值：MAZ_STANDARD，MAZ_STANDARD_IA，INTELLIGENT_TIERING，MAZ_INTELLIGENT_TIERING，STANDARD_IA，ARCHIVE，DEEP_ARCHIVE
+枚举值：MAZ_STANDARD，MAZ_STANDARD_IA，INTELLIGENT_TIERING，MAZ_INTELLIGENT_TIERING，STANDARD_IA，ARCHIVE，DEEP_ARCHIVE，EXPRESS，MAZ_EXPRESS，EXPRESS_LITE，MAZ_EXPRESS_LITE，COLD，MAZ_COLD
   /// 默认值：STANDARD
   void SetXCosStorageClass(const std::string& storage_class) {
     AddHeader("x-cos-storage-class", storage_class);
@@ -1151,7 +1151,7 @@ class PutObjectCopyReq : public ObjectReq {
   }
 
   /// 设置 Object 的存储类型
-  /// 枚举值：MAZ_STANDARD，MAZ_STANDARD_IA，INTELLIGENT_TIERING，MAZ_INTELLIGENT_TIERING，STANDARD_IA，ARCHIVE，DEEP_ARCHIVE
+  /// 枚举值：MAZ_STANDARD，MAZ_STANDARD_IA，INTELLIGENT_TIERING，MAZ_INTELLIGENT_TIERING，STANDARD_IA，ARCHIVE，DEEP_ARCHIVE，EXPRESS，MAZ_EXPRESS，EXPRESS_LITE，MAZ_EXPRESS_LITE，COLD，MAZ_COLD
   /// 默认值：STANDARD
   void SetXCosStorageClass(const std::string& storage_class) {
     AddHeader("x-cos-storage-class", storage_class);
@@ -1245,7 +1245,7 @@ class CopyReq : public ObjectReq {
   }
 
   /// 设置 Object 的存储类型
-  /// 枚举值：MAZ_STANDARD，MAZ_STANDARD_IA，INTELLIGENT_TIERING，MAZ_INTELLIGENT_TIERING，STANDARD_IA，ARCHIVE，DEEP_ARCHIVE
+  /// 枚举值：MAZ_STANDARD，MAZ_STANDARD_IA，INTELLIGENT_TIERING，MAZ_INTELLIGENT_TIERING，STANDARD_IA，ARCHIVE，DEEP_ARCHIVE，EXPRESS，MAZ_EXPRESS，EXPRESS_LITE，MAZ_EXPRESS_LITE，COLD，MAZ_COLD
   /// 默认值：STANDARD
   void SetXCosStorageClass(const std::string& storage_class) {
     AddHeader("x-cos-storage-class", storage_class);

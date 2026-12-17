@@ -1,3 +1,4 @@
+#include "bucket_create_helper.h"
 #include "object_op_test_common.h"
 
 namespace qcloud_cos {
@@ -77,11 +78,19 @@ void ObjectOpTest::SetUpTestCase() {
         m_client->DeleteBucket(del_req, &del_resp);
     }
 
-    // 创建桶
+    // 创建桶（刚删除的桶有保留期，遇到 BucketDeleteReserved 时等待重试）
     for (auto& bucket : buckets_to_handle) {
-        PutBucketReq req(bucket);
-        PutBucketResp resp;
-        CosResult result = m_client->PutBucket(req, &resp);
+        CosResult result = ut_helper::PutBucketWithRetry(m_client, bucket);
+        if (!result.IsSucc()) {
+            std::cout << "Create bucket " << bucket
+                      << " failed: " << result.GetErrorMsg()
+                      << " HttpStatus=" << result.GetHttpStatus()
+                      << " ErrorCode=" << result.GetErrorCode()
+                      << " RequestId=" << result.GetXCosRequestId()
+                      << std::endl;
+            ADD_FAILURE() << "Create bucket " << bucket << " failed, all tests in "
+                                        "this test case will fail";
+        }
     }
 
     std::cout << "================SetUpTestCase End====================" << std::endl;

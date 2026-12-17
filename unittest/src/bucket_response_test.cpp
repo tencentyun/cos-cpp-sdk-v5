@@ -424,4 +424,53 @@ TEST(BucketRespTest, GetBucketLocationRespTest) {
     }
 }
 
+
+// Express / Express Lite / 冷存储：GetBucket(ListObjects) 与 ListMultipartUploads 的 StorageClass 解析
+TEST(BucketRespTest, NewStorageClassRespTest) {
+    {
+        std::string body;
+        body += "<ListBucketResult>";
+        body += "<Name>testbucket-111</Name>";
+        const char* classes[] = {
+            kStorageClassExpress,     kStorageClassMAZExpress,
+            kStorageClassExpressLite, kStorageClassMAZExpressLite,
+            kStorageClassCold,        kStorageClassMAZCold};
+        for (size_t i = 0; i < sizeof(classes) / sizeof(classes[0]); ++i) {
+            body += "<Contents><Key>object_";
+            body += classes[i];
+            body += "</Key><StorageClass>";
+            body += classes[i];
+            body += "</StorageClass></Contents>";
+        }
+        body += "</ListBucketResult>";
+        GetBucketResp resp;
+        ASSERT_TRUE(resp.ParseFromXmlString(body));
+        std::vector<Content> contents = resp.GetContents();
+        ASSERT_EQ(6, contents.size());
+        for (size_t i = 0; i < contents.size(); ++i) {
+            EXPECT_EQ(classes[i], contents[i].m_storage_class) << classes[i];
+        }
+    }
+    {
+        // 列举分块上传：进行中的分块任务透出 StorageClass
+        std::string body;
+        body += "<ListMultipartUploadsResult>";
+        body += "<Bucket>testbucket-111</Bucket><KeyMarker/><UploadIdMarker/>";
+        body += "<MaxUploads>1000</MaxUploads><IsTruncated>false</IsTruncated>";
+        body += "<Upload><Key>express_obj</Key><UploadId>upload_id_1</UploadId>";
+        body += "<StorageClass>EXPRESS</StorageClass></Upload>";
+        body += "<Upload><Key>cold_obj</Key><UploadId>upload_id_2</UploadId>";
+        body += "<StorageClass>MAZ_COLD</StorageClass></Upload>";
+        body += "</ListMultipartUploadsResult>";
+        ListMultipartUploadResp resp;
+        ASSERT_TRUE(resp.ParseFromXmlString(body));
+        std::vector<Upload> uploads = resp.GetUpload();
+        ASSERT_EQ(2, uploads.size());
+        EXPECT_EQ("upload_id_1", uploads[0].m_uploadid);
+        EXPECT_EQ(kStorageClassExpress, uploads[0].m_storage_class);
+        EXPECT_EQ("upload_id_2", uploads[1].m_uploadid);
+        EXPECT_EQ(kStorageClassMAZCold, uploads[1].m_storage_class);
+    }
+}
+
 }  // namespace qcloud_cos

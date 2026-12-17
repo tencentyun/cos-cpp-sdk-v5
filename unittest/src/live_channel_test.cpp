@@ -1,5 +1,6 @@
 #include <sstream>
 
+#include "bucket_create_helper.h"
 #include "cos_api.h"
 #include "util/test_utils.h"
 #include "gtest/gtest.h"
@@ -19,9 +20,9 @@ class LiveChannelOpTest : public testing::Test {
 
     m_bucket_name = "coscppsdkv5ut-livechannel-" + GetEnvVar("CPP_SDK_V5_APPID");
     {
-      PutBucketReq req(m_bucket_name);
-      PutBucketResp resp;
-      CosResult result = m_client->PutBucket(req, &resp);
+      // 上一轮运行末尾删桶后桶名有保留期，遇到 BucketDeleteReserved 时等待重试
+      CosResult result =
+          qcloud_cos::ut_helper::PutBucketWithRetry(m_client, m_bucket_name);
       ASSERT_TRUE(result.IsSucc());
     }
 

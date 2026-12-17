@@ -5,6 +5,7 @@
 // Created: 08/23/17
 // Description:
 
+#include "bucket_create_helper.h"
 #include "cos_api.h"
 #include "util/test_utils.h"
 #include "util/string_util.h"
@@ -155,17 +156,17 @@ std::string BucketOpTest::m_owner2 = "";
 
 TEST_F(BucketOpTest, PutBucketTest) {
   {
-    PutBucketReq req(m_bucket_name);
-    PutBucketResp resp;
-    CosResult result = m_client->PutBucket(req, &resp);
+    // 上一轮运行末尾删桶后桶名有保留期，遇到 BucketDeleteReserved 时等待重试
+    CosResult result =
+        qcloud_cos::ut_helper::PutBucketWithRetry(m_client, m_bucket_name);
     EXPECT_TRUE(result.IsSucc());
   }
 
   {
-    PutBucketReq req(m_bucket_name2);
-    PutBucketResp resp;
+    // 上一轮运行末尾删桶后桶名有保留期，遇到 BucketDeleteReserved 时等待重试
+    CosResult result =
+        qcloud_cos::ut_helper::PutBucketWithRetry(m_client2, m_bucket_name2);
     // req.SetXCosAcl("public-read-write");
-    CosResult result = m_client2->PutBucket(req, &resp);
     EXPECT_TRUE(result.IsSucc());
   }
 }
@@ -318,9 +319,9 @@ TEST_F(BucketOpTest, BucketIntelligentTieringTest) {
   CosSysConfig::SetUseDnsCache(false);
   std::string ittest_bucket_name = "ittest-" + GetEnvVar("CPP_SDK_V5_APPID");
   {
-    PutBucketReq req(ittest_bucket_name);
-    PutBucketResp resp;
-    CosResult result = m_client->PutBucket(req, &resp);
+    // 该桶在用例末尾删除，上一轮运行的保留期内重建返回 BucketDeleteReserved，需等待重试
+    CosResult result =
+        qcloud_cos::ut_helper::PutBucketWithRetry(m_client, ittest_bucket_name);
     EXPECT_TRUE(result.IsSucc());
   }
 
